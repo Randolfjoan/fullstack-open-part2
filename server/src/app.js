@@ -24,6 +24,7 @@ export function createApp({ dbPath } = {}) {
   const apps = {
     '/course-info': path.join(STATIC_ROOT, 'course-info', 'dist'),
     '/phonebook': path.join(STATIC_ROOT, 'phonebook', 'dist'),
+    '/countries': path.join(STATIC_ROOT, 'countries', 'dist'),
   }
   for (const [prefix, dir] of Object.entries(apps)) {
     if (!fs.existsSync(dir)) continue

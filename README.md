@@ -172,6 +172,38 @@ literal exercise statements, every claim is backed by an automated test that
 runs locally, and the human owner reviews the diff and decides what is
 submitted.
 
+## The applications
+
+| Path | What it is | Exercises |
+|---|---|---|
+| `apps/course-info/` | The information of the course, built from an array | 2.1 - 2.5 |
+| `apps/phonebook/` | The phonebook, talking to the REST API of the server | 2.6 - 2.17 |
+| `apps/countries/` | Data for countries: the search of the countries, the list with its `show` button and the weather of the capital | 2.18 - 2.20 |
+| `server/` | The REST API of the phonebook, with its tests | 2.12 - 2.17 |
+
+### Data for countries (2.18 - 2.20)
+
+The application asks the [restcountries](https://restcountries.com) service
+(current version `v3.1`, only the fields that the exercises need):
+
+- more than ten matches: the user is asked to be more specific;
+- exactly one match: the details of the country are shown;
+- several matches: a `show` button next to each of them, which shows the
+  details of that country (2.19);
+- the details carry the weather of the capital (2.20), taken from
+  OpenWeatherMap.
+
+The key of OpenWeatherMap is **not** in the repository. It is read from the
+environment:
+
+```bash
+# apps/countries/.env.local
+VITE_WEATHER_KEY=your-key-here
+```
+
+Without a key the application still works: the weather panel says that the
+weather is not available and why. There is a test for that case.
+
 ## Design system
 
 All the applications of parts 1, 2 and 3 share **one stylesheet**,

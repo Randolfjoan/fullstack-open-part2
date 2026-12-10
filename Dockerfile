@@ -6,6 +6,7 @@ WORKDIR /app
 COPY package.json package-lock.json* ./
 COPY apps/course-info/package.json apps/course-info/
 COPY apps/phonebook/package.json apps/phonebook/
+COPY apps/countries/package.json apps/countries/
 COPY server/package.json server/
 
 RUN npm ci --workspaces --include-workspace-root
@@ -25,12 +26,14 @@ ENV PORT=3001
 COPY package.json package-lock.json* ./
 COPY apps/course-info/package.json apps/course-info/
 COPY apps/phonebook/package.json apps/phonebook/
+COPY apps/countries/package.json apps/countries/
 COPY server/package.json server/
 
 RUN npm ci --omit=dev --workspaces --include-workspace-root && npm cache clean --force
 
 COPY --from=build /app/apps/course-info/dist apps/course-info/dist
 COPY --from=build /app/apps/phonebook/dist apps/phonebook/dist
+COPY --from=build /app/apps/countries/dist apps/countries/dist
 COPY server/src server/src
 COPY server/db.json server/db.json
 

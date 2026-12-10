@@ -68,6 +68,7 @@ async function main() {
     await probe('api persons', `http://127.0.0.1:${PORT}/api/persons`)
     await probe('course-info', `http://127.0.0.1:${PORT}/course-info/`)
     await probe('phonebook', `http://127.0.0.1:${PORT}/phonebook/`)
+    await probe('countries', `http://127.0.0.1:${PORT}/countries/`)
   } finally {
     spawnSync('docker', ['rm', '-f', CONTAINER], { stdio: 'ignore' })
   }

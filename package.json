@@ -9,7 +9,7 @@
     "server"
   ],
   "scripts": {
-    "build": "npm run build --workspace @fso/course-info && npm run build --workspace @fso/phonebook",
+    "build": "npm run build --workspace @fso/course-info && npm run build --workspace @fso/phonebook && npm run build --workspace @fso/countries",
     "test": "npm run test --workspaces --if-present",
     "dev": "npm run dev --workspace @fso/phonebook",
     "verify": "node verify.mjs"
