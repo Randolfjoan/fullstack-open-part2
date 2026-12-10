@@ -3,6 +3,8 @@ dist/
 coverage/
 *.log
 verify_out.txt
+test_out.txt
+lint_out.txt
 .DS_Store
 .env
 .env.local

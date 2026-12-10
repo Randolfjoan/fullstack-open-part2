@@ -7,29 +7,33 @@ const AddForm = ({ onSubmit, formState, error }) => {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <div>
-        name:{' '}
+    <form onSubmit={handleSubmit} className="form card">
+      <label className="field">
+        <span>name:</span>
         <input
           data-testid="name-input"
           onChange={(event) => formState.setName(event.target.value)}
           value={formState.name}
         />
-      </div>
-      <div>
-        number:{' '}
+      </label>
+      <label className="field">
+        <span>number:</span>
         <input
           data-testid="number-input"
           onChange={(event) => formState.setNumber(event.target.value)}
           value={formState.number}
         />
-      </div>
-      <div>
+      </label>
+      <div className="actions">
         <button type="submit" data-testid="add-button">
           add
         </button>
       </div>
-      {error ? <p data-testid="form-error">{error}</p> : null}
+      {error ? (
+        <p data-testid="form-error" className="alert error">
+          {error}
+        </p>
+      ) : null}
     </form>
   )
 }

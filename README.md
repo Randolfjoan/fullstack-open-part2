@@ -172,6 +172,24 @@ literal exercise statements, every claim is backed by an automated test that
 runs locally, and the human owner reviews the diff and decides what is
 submitted.
 
+## Design system
+
+All the applications of parts 1, 2 and 3 share **one stylesheet**,
+`src/styles.css`, copied byte for byte into every app. That file is the whole
+system: plain CSS, because the course does not introduce a CSS framework.
+
+- **Tokens, not magic numbers.** One accent, one danger and one success
+  colour; a fluid type scale (`clamp`) and a spacing scale.
+- **Light and dark** come from the same tokens through `prefers-color-scheme`.
+- **Responsive by construction.** The container is fluid and capped at `60rem`,
+  rows wrap instead of overflowing, and every interactive target is at least
+  `44px` tall. Measured at 375, 768, 1024 and 1440 px: no horizontal overflow.
+- **Three building blocks.** `.card` (a raised group), `.row` (a label/value
+  line) and `.alert` (one shape, two colours) are the only components, so the
+  three parts look like one product.
+- **Accessible by default.** Visible focus rings, labels bound to their inputs
+  and `prefers-reduced-motion` support.
+
 ## License and credits
 
 Course material: Full Stack Open, University of Helsinki (Creative Commons

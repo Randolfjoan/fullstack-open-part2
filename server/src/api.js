@@ -1,9 +1,9 @@
-// API REST de la agenda telefonica.
+// REST API of the phonebook.
 //
-// Exercicios 2.12 a 2.17: los numeros se guardan en el servidor, el borrado
-// es un DELETE, la actualizacion de un numero existente es un PUT, y una
-// peticion a un recurso inexistente responde 404 (lo que el frontend debe
-// traducir en un mensaje de error, no en una excepcion sin capturar).
+// Exercises 2.12 to 2.17: the numbers are stored on the server, deleting is
+// a DELETE, updating an existing number is a PUT, and a request for a
+// non-existent resource answers 404 (which the frontend must turn into an
+// error message, not into an uncaught exception).
 import { Router } from 'express'
 
 import { nextId, readDb, writeDb } from './db.js'
@@ -27,7 +27,7 @@ export function createApiRouter({ dbPath } = {}) {
     return res.status(201).json(person)
   })
 
-  // 2.15: PUT reemplaza el numero (y la direccion) de una persona existente.
+  // 2.15: PUT replaces the number (and the address) of an existing person.
   router.put('/persons/:id', (req, res) => {
     const db = readDb(dbPath)
     const person = db.persons.find((p) => String(p.id) === String(req.params.id))
@@ -42,7 +42,7 @@ export function createApiRouter({ dbPath } = {}) {
     return res.json(person)
   })
 
-  // 2.14: DELETE elimina la entrada. Sin cuerpo en la peticion.
+  // 2.14: DELETE removes the entry. No body in the request.
   router.delete('/persons/:id', (req, res) => {
     const db = readDb(dbPath)
     const before = db.persons.length

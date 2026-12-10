@@ -1,10 +1,10 @@
 // 2.10: shows the details of a single person.
 const PersonDetails = ({ person, onDelete }) => (
-  <div>
-    <span style={{ paddingRight: '10px' }}>{person.name}</span>
-    <span style={{ paddingRight: '10px' }}>{person.number}</span>
-    <span style={{ paddingRight: '10px' }}>{person.address}</span>
-    <button data-testid={`delete-${person.id}`} onClick={() => onDelete(person)}>
+  <div className="row">
+    <span className="row-label">{person.name}</span>
+    <span className="row-value">{person.number}</span>
+    <span className="row-value">{person.address}</span>
+    <button className="danger" data-testid={`delete-${person.id}`} onClick={() => onDelete(person)}>
       delete
     </button>
   </div>

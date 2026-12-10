@@ -1,5 +1,5 @@
-// Fabric de la app: las rutas y el estatico se montan aqui, y index.js solo
-// la levanta. Asi los tests pueden montar la app sin abrir un puerto.
+// App factory: the routes and the static files are mounted here, and index.js only
+// starts it. This way the tests can mount the app without opening a port.
 import express from 'express'
 import fs from 'node:fs'
 import path from 'node:path'

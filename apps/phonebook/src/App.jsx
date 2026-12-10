@@ -117,7 +117,7 @@ const App = () => {
   const formState = { name: newName, number: newNumber, setName: setNewName, setNumber: setNewNumber }
 
   return (
-    <div>
+    <div className="stack">
       <h2>Phonebook</h2>
       <Notification message={notification?.message} type={notification?.type} />
       <Filter value={filter} onChange={setFilter} />

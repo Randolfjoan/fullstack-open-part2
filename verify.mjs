@@ -1,15 +1,15 @@
-// Verificacion reproducible de la entrega, sin depender de GitHub Actions.
+// Reproducible verification of the delivery, without depending on GitHub Actions.
 //
 //   node verify.mjs
 //
-// Hace, en orden y con corte en el primer fallo:
-//   1. npm test          (las tres apps y el servidor)
-//   2. npm run build     (los dos frontends)
-//   3. docker build      (imagen multi-stage)
-//   4. docker run        (contenedor en un puerto libre)
-//   5. sondas HTTP       (/healthz, /api/persons y las dos apps)
+// It runs, in order and stopping at the first failure:
+//   1. npm test          (the three apps and the server)
+//   2. npm run build     (the two frontends)
+//   3. docker build      (multi-stage image)
+//   4. docker run        (container on a free port)
+//   5. HTTP probes       (/healthz, /api/persons and the two apps)
 //
-// Sale con codigo 0 solo si todo pasa.
+// It exits with code 0 only if everything passes.
 import { spawnSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
@@ -25,7 +25,7 @@ function run(label, command, args) {
   process.stdout.write(`${bold('>')} ${label}\n`)
   const r = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' })
   if (r.status !== 0) {
-    console.error(red(`FALLO: ${label} (exit ${r.status})`))
+    console.error(red(`FAILED: ${label} (exit ${r.status})`))
     process.exit(1)
   }
   console.log(green(`OK: ${label}`))
@@ -37,7 +37,7 @@ async function waitForHttp(url, attempts = 25) {
       const res = await fetch(url)
       if (res.ok) return res
     } catch {
-      // el contenedor aun no escucha
+      // the container is not listening yet
     }
     await sleep(1000)
   }
@@ -47,7 +47,7 @@ async function waitForHttp(url, attempts = 25) {
 async function probe(label, url) {
   const res = await waitForHttp(url)
   if (!res) {
-    console.error(red(`FALLO: ${label} -> ${url} no responde 200`))
+    console.error(red(`FAILED: ${label} -> ${url} does not answer 200`))
     process.exit(1)
   }
   console.log(green(`OK: ${label} -> ${url} (${res.status})`))
@@ -72,7 +72,7 @@ async function main() {
     spawnSync('docker', ['rm', '-f', CONTAINER], { stdio: 'ignore' })
   }
 
-  console.log(green(bold('\nVERIFICACION COMPLETA: tests + build + imagen + contenedor + sondas HTTP')))
+  console.log(green(bold('\nVERIFICATION COMPLETE: tests + build + image + container + HTTP probes')))
 }
 
 main().catch((err) => {

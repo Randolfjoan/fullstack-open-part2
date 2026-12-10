@@ -1,7 +1,7 @@
-// Persistencia en db.json: el estado inicial del servidor.
+// Persistence in db.json: the initial state of the server.
 //
-// dbPath permite apuntar a un fichero temporal en los tests, para que la
-// suite no toque el db.json del repositorio.
+// dbPath allows pointing at a temporary file in the tests, so that the
+// suite does not touch the db.json of the repository.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

@@ -24,15 +24,15 @@ afterEach(() => {
   fs.rmSync(path.dirname(dbPath), { recursive: true, force: true })
 })
 
-describe('API de la agenda telefonica (2.12 a 2.17)', () => {
-  it('GET /api/persons devuelve la lista', async () => {
+describe('Phonebook API (2.12 to 2.17)', () => {
+  it('GET /api/persons returns the list', async () => {
     const res = await request(app).get('/api/persons')
     expect(res.status).toBe(200)
     expect(res.body).toHaveLength(1)
     expect(res.body[0].name).toBe('Arto Hellas')
   })
 
-  it('POST /api/persons crea una persona y la persiste', async () => {
+  it('POST /api/persons creates a person and persists it', async () => {
     const res = await request(app).post('/api/persons').send({ name: 'Mary Louder', number: '040-7654321' })
     expect(res.status).toBe(201)
     expect(res.body.id).toBe(2)
@@ -41,23 +41,23 @@ describe('API de la agenda telefonica (2.12 a 2.17)', () => {
     expect(after.body).toHaveLength(2)
   })
 
-  it('POST /api/persons sin nombre responde 400', async () => {
+  it('POST /api/persons without a name answers 400', async () => {
     const res = await request(app).post('/api/persons').send({ number: '040-1' })
     expect(res.status).toBe(400)
   })
 
-  it('PUT /api/persons/:id reemplaza el numero (2.15)', async () => {
+  it('PUT /api/persons/:id replaces the number (2.15)', async () => {
     const res = await request(app).put('/api/persons/1').send({ number: '040-9999999' })
     expect(res.status).toBe(200)
     expect(res.body.number).toBe('040-9999999')
   })
 
-  it('PUT sobre un id inexistente responde 404 (2.17)', async () => {
+  it('PUT on a non-existent id answers 404 (2.17)', async () => {
     const res = await request(app).put('/api/persons/999').send({ number: '040-1' })
     expect(res.status).toBe(404)
   })
 
-  it('DELETE /api/persons/:id elimina la entrada (2.14)', async () => {
+  it('DELETE /api/persons/:id removes the entry (2.14)', async () => {
     const res = await request(app).delete('/api/persons/1')
     expect(res.status).toBe(204)
 
@@ -65,12 +65,12 @@ describe('API de la agenda telefonica (2.12 a 2.17)', () => {
     expect(after.body).toHaveLength(0)
   })
 
-  it('DELETE sobre un id inexistente responde 404 (2.17)', async () => {
+  it('DELETE on a non-existent id answers 404 (2.17)', async () => {
     const res = await request(app).delete('/api/persons/999')
     expect(res.status).toBe(404)
   })
 
-  it('GET /healthz responde 200', async () => {
+  it('GET /healthz answers 200', async () => {
     const res = await request(app).get('/healthz')
     expect(res.status).toBe(200)
   })

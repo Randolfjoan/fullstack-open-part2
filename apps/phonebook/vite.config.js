@@ -6,7 +6,7 @@ export default defineConfig({
   base: './',
   build: { outDir: 'dist', emptyOutDir: true },
   server: {
-    // En desarrollo el frontend llama a /api y el proxy lo lleva al servidor.
+    // In development the frontend calls /api and the proxy forwards it to the server.
     proxy: { '/api': 'http://127.0.0.1:3001' },
   },
   test: {
