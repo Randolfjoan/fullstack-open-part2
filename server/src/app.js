@@ -1,0 +1,41 @@
+// Fabric de la app: las rutas y el estatico se montan aqui, y index.js solo
+// la levanta. Asi los tests pueden montar la app sin abrir un puerto.
+import express from 'express'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { createApiRouter } from './api.js'
+
+const HERE = path.dirname(fileURLToPath(import.meta.url))
+const STATIC_ROOT = path.join(HERE, '..', '..', 'apps')
+
+export function createApp({ dbPath } = {}) {
+  const app = express()
+  app.use(express.json())
+
+  app.get('/healthz', (req, res) => {
+    res.type('text/plain').send('ok\n')
+  })
+
+  app.use('/api', createApiRouter({ dbPath }))
+
+  // Frontend construido: cada app en su prefijo.
+  const apps = {
+    '/course-info': path.join(STATIC_ROOT, 'course-info', 'dist'),
+    '/phonebook': path.join(STATIC_ROOT, 'phonebook', 'dist'),
+  }
+  for (const [prefix, dir] of Object.entries(apps)) {
+    if (!fs.existsSync(dir)) continue
+    app.use(prefix, express.static(dir))
+    app.get(prefix + '/{*splat}', (req, res) => {
+      res.sendFile(path.join(dir, 'index.html'))
+    })
+  }
+
+  app.get('/', (req, res) => {
+    res.type('text/plain').send('Full Stack Open - Part 2\n')
+  })
+
+  return app
+}

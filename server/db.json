@@ -1,0 +1,8 @@
+{
+  "persons": [
+    { "id": 1, "name": "Arto Hellas", "number": "040-1234567", "address": "Katu 42" },
+    { "id": 2, "name": "Mary Louder", "number": "040-7654321", "address": "Katu 43" },
+    { "id": 3, "name": "Carla Coder", "number": "040-1112223", "address": "Katu 44" }
+  ],
+  "nextId": 4
+}

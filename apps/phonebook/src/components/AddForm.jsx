@@ -1,0 +1,37 @@
+// 2.6 to 2.8: add a person with a name and a phone number.
+// 2.7: a name that already exists is refused.
+const AddForm = ({ onSubmit, formState, error }) => {
+  const handleSubmit = (event) => {
+    event.preventDefault()
+    onSubmit(event)
+  }
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div>
+        name:{' '}
+        <input
+          data-testid="name-input"
+          onChange={(event) => formState.setName(event.target.value)}
+          value={formState.name}
+        />
+      </div>
+      <div>
+        number:{' '}
+        <input
+          data-testid="number-input"
+          onChange={(event) => formState.setNumber(event.target.value)}
+          value={formState.number}
+        />
+      </div>
+      <div>
+        <button type="submit" data-testid="add-button">
+          add
+        </button>
+      </div>
+      {error ? <p data-testid="form-error">{error}</p> : null}
+    </form>
+  )
+}
+
+export default AddForm
