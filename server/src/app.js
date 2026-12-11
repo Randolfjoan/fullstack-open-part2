@@ -29,9 +29,9 @@ export function createApp({ dbPath } = {}) {
   for (const [prefix, dir] of Object.entries(apps)) {
     if (!fs.existsSync(dir)) continue
     app.use(prefix, express.static(dir))
-    app.get(prefix + '/{*splat}', (req, res) => {
-      res.sendFile(path.join(dir, 'index.html'))
-    })
+    // No fallback route for the client side here, and that is on purpose:
+    // the applications of this part have no client side routes, so every path
+    // that is not the application itself is a path that does not exist.
   }
 
   app.get('/', (req, res) => {
