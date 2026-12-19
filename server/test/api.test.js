@@ -46,6 +46,16 @@ describe('Phonebook API (2.12 to 2.17)', () => {
     expect(res.status).toBe(400)
   })
 
+  it('POST /api/persons with whitespace-only name answers 400 and trims valid input', async () => {
+    const bad = await request(app).post('/api/persons').send({ name: '   ', number: '040-1' })
+    expect(bad.status).toBe(400)
+
+    const ok = await request(app).post('/api/persons').send({ name: '  Ada Lovelace  ', number: '  040-222  ' })
+    expect(ok.status).toBe(201)
+    expect(ok.body.name).toBe('Ada Lovelace')
+    expect(ok.body.number).toBe('040-222')
+  })
+
   it('PUT /api/persons/:id replaces the number (2.15)', async () => {
     const res = await request(app).put('/api/persons/1').send({ number: '040-9999999' })
     expect(res.status).toBe(200)
@@ -68,6 +78,19 @@ describe('Phonebook API (2.12 to 2.17)', () => {
   it('DELETE on a non-existent id answers 404 (2.17)', async () => {
     const res = await request(app).delete('/api/persons/999')
     expect(res.status).toBe(404)
+  })
+
+  it('returns JSON 400 on malformed JSON and JSON 404 on unknown /api routes', async () => {
+    const badJson = await request(app)
+      .post('/api/persons')
+      .set('Content-Type', 'application/json')
+      .send('{bad json')
+    expect(badJson.status).toBe(400)
+    expect(badJson.body.error).toBe('invalid JSON payload')
+
+    const missing = await request(app).get('/api/does-not-exist')
+    expect(missing.status).toBe(404)
+    expect(missing.body.error).toBe('unknown endpoint')
   })
 
   it('GET /healthz answers 200', async () => {

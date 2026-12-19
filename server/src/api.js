@@ -16,12 +16,20 @@ export function createApiRouter({ dbPath } = {}) {
   })
 
   router.post('/persons', (req, res) => {
-    const { name, number, address = '' } = req.body || {}
-    if (!name) {
+    const { name, number = '', address = '' } = req.body || {}
+    const trimmedName = typeof name === 'string' ? name.trim() : ''
+    if (!trimmedName) {
       return res.status(400).json({ error: 'name is required' })
     }
+    const trimmedNumber = typeof number === 'string' ? number.trim() : String(number ?? '').trim()
+    const trimmedAddress = typeof address === 'string' ? address.trim() : ''
     const db = readDb(dbPath)
-    const person = { id: nextId(db), name, number: number || '', address }
+    const person = {
+      id: nextId(db),
+      name: trimmedName,
+      number: trimmedNumber,
+      address: trimmedAddress,
+    }
     db.persons.push(person)
     writeDb(db, dbPath)
     return res.status(201).json(person)
@@ -35,9 +43,19 @@ export function createApiRouter({ dbPath } = {}) {
       return res.status(404).json({ error: 'person not found' })
     }
     const { name, number, address } = req.body || {}
-    if (name !== undefined) person.name = name
-    if (number !== undefined) person.number = number
-    if (address !== undefined) person.address = address
+    if (name !== undefined) {
+      const trimmedName = typeof name === 'string' ? name.trim() : ''
+      if (!trimmedName) {
+        return res.status(400).json({ error: 'name must not be empty' })
+      }
+      person.name = trimmedName
+    }
+    if (number !== undefined) {
+      person.number = typeof number === 'string' ? number.trim() : String(number ?? '').trim()
+    }
+    if (address !== undefined) {
+      person.address = typeof address === 'string' ? address.trim() : ''
+    }
     writeDb(db, dbPath)
     return res.json(person)
   })

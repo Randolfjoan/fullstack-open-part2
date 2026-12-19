@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # ---------------------------------------------------------------- build
-FROM node:22-alpine AS build
+FROM node:22-slim AS build
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
@@ -9,7 +9,7 @@ COPY apps/phonebook/package.json apps/phonebook/
 COPY apps/countries/package.json apps/countries/
 COPY server/package.json server/
 
-RUN npm ci --workspaces --include-workspace-root
+RUN NODE_OPTIONS=--dns-result-order=ipv4first npm ci --workspaces --include-workspace-root --maxsockets=5 --fetch-retries=5
 
 COPY apps ./apps
 COPY server ./server
@@ -29,7 +29,7 @@ COPY apps/phonebook/package.json apps/phonebook/
 COPY apps/countries/package.json apps/countries/
 COPY server/package.json server/
 
-RUN npm ci --omit=dev --workspaces --include-workspace-root && npm cache clean --force
+RUN NODE_OPTIONS=--dns-result-order=ipv4first npm ci --omit=dev --workspaces --include-workspace-root --maxsockets=5 --fetch-retries=5 && npm cache clean --force
 
 COPY --from=build /app/apps/course-info/dist apps/course-info/dist
 COPY --from=build /app/apps/phonebook/dist apps/phonebook/dist

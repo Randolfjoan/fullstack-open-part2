@@ -8,17 +8,23 @@ const AddForm = ({ onSubmit, formState, error }) => {
 
   return (
     <form onSubmit={handleSubmit} className="form card">
-      <label className="field">
+      <label className="field" htmlFor="person-name">
         <span>name:</span>
         <input
+          id="person-name"
+          type="text"
+          autoComplete="name"
           data-testid="name-input"
           onChange={(event) => formState.setName(event.target.value)}
           value={formState.name}
         />
       </label>
-      <label className="field">
+      <label className="field" htmlFor="person-number">
         <span>number:</span>
         <input
+          id="person-number"
+          type="tel"
+          autoComplete="tel"
           data-testid="number-input"
           onChange={(event) => formState.setNumber(event.target.value)}
           value={formState.number}
@@ -30,7 +36,7 @@ const AddForm = ({ onSubmit, formState, error }) => {
         </button>
       </div>
       {error ? (
-        <p data-testid="form-error" className="alert error">
+        <p data-testid="form-error" className="alert error" role="alert">
           {error}
         </p>
       ) : null}

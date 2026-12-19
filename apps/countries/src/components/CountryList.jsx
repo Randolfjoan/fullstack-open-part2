@@ -11,6 +11,7 @@ const CountryList = ({ countries, onShow }) => {
           <span className="row-value">
             <button
               type="button"
+              aria-label={`Show details for ${country.name.common}`}
               data-testid={`show-${country.name.common}`}
               onClick={() => onShow(country)}
             >

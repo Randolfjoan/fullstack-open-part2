@@ -20,11 +20,11 @@ const courses = [
 ]
 
 const App = () => (
-  <div>
+  <main className="stack">
     {courses.map((course) => (
       <Course key={course.name} course={course} />
     ))}
-  </div>
+  </main>
 )
 
 export default App

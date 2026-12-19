@@ -19,6 +19,9 @@ export function createApp({ dbPath } = {}) {
   })
 
   app.use('/api', createApiRouter({ dbPath }))
+  app.use('/api', (req, res) => {
+    res.status(404).json({ error: 'unknown endpoint' })
+  })
 
   // Frontend construido: cada app en su prefijo.
   const apps = {
@@ -36,6 +39,14 @@ export function createApp({ dbPath } = {}) {
 
   app.get('/', (req, res) => {
     res.type('text/plain').send('Full Stack Open - Part 2\n')
+  })
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    if (err instanceof SyntaxError && err.type === 'entity.parse.failed') {
+      return res.status(400).json({ error: 'invalid JSON payload' })
+    }
+    return res.status(500).json({ error: 'internal server error' })
   })
 
   return app

@@ -36,11 +36,11 @@ const Total = ({ parts }) => {
 const Header = ({ course }) => <h1>{course}</h1>
 
 const Course = ({ course }) => (
-  <div className="stack">
+  <section className="stack" aria-label={course.name}>
     <Header course={course.name} />
     <Content parts={course.parts} />
     <Total parts={course.parts} />
-  </div>
+  </section>
 )
 
 export default Course

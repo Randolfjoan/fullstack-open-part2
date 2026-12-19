@@ -10,13 +10,17 @@ const WEATHER_URL = 'https://api.openweathermap.org/data/2.5/weather'
 
 const FIELDS = 'name,capital,area,flag,languages,population'
 
-export const fetchCountries = async (name) => {
+export const fetchCountries = async (name, { signal } = {}) => {
   const url = `${COUNTRIES_URL}/${encodeURIComponent(name)}?fields=${FIELDS}`
-  const response = await fetch(url)
+  const response = await fetch(url, { signal })
+  if (response.status === 404) {
+    return []
+  }
   if (!response.ok) {
     throw new Error('the service of countries did not answer')
   }
-  return response.json()
+  const data = await response.json()
+  return Array.isArray(data) ? data : []
 }
 
 // 2.20: the weather of the capital.
@@ -26,13 +30,13 @@ export const fetchCountries = async (name) => {
 // shown instead of a broken panel.
 export const weatherKey = () => import.meta.env.VITE_WEATHER_KEY || ''
 
-export const fetchWeather = async (capital) => {
+export const fetchWeather = async (capital, { signal } = {}) => {
   const key = weatherKey()
   if (!key) {
     return { available: false, reason: 'the weather key is not set (VITE_WEATHER_KEY)' }
   }
-  const url = `${WEATHER_URL}?q=${encodeURIComponent(capital)}&appid=${key}&units=metric`
-  const response = await fetch(url)
+  const url = `${WEATHER_URL}?q=${encodeURIComponent(capital)}&appid=${encodeURIComponent(key)}&units=metric`
+  const response = await fetch(url, { signal })
   if (!response.ok) {
     throw new Error('the weather service did not answer')
   }

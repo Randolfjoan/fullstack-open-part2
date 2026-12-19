@@ -103,4 +103,41 @@ describe('Exercises 2.6 to 2.17 (phonebook)', () => {
       expect(screen.getByTestId('notification')).toHaveTextContent('Could not delete Arto Hellas')
     )
   })
+
+  it('validates empty or whitespace-only name and number before calling create', async () => {
+    const user = userEvent.setup()
+    render(<App />)
+    await waitFor(() => expect(screen.getByText('Arto Hellas')).toBeInTheDocument())
+
+    await user.type(screen.getByTestId('name-input'), '   ')
+    await user.type(screen.getByTestId('number-input'), '040-1')
+    await user.click(screen.getByTestId('add-button'))
+
+    expect(personsService.create).not.toHaveBeenCalled()
+    expect(screen.getByTestId('form-error')).toHaveTextContent('Name is required')
+
+    await user.clear(screen.getByTestId('name-input'))
+    await user.type(screen.getByTestId('name-input'), 'Ada Lovelace')
+    await user.clear(screen.getByTestId('number-input'))
+    await user.click(screen.getByTestId('add-button'))
+
+    expect(personsService.create).not.toHaveBeenCalled()
+    expect(screen.getByTestId('form-error')).toHaveTextContent('Number is required')
+  })
+
+  it('removes a person locally when update returns 404 (2.17)', async () => {
+    const user = userEvent.setup()
+    personsService.update.mockRejectedValue({ response: { status: 404 } })
+    render(<App />)
+    await waitFor(() => expect(screen.getByText('Arto Hellas')).toBeInTheDocument())
+
+    await user.type(screen.getByTestId('name-input'), 'Arto Hellas')
+    await user.type(screen.getByTestId('number-input'), '040-999')
+    await user.click(screen.getByTestId('add-button'))
+
+    await waitFor(() =>
+      expect(screen.getByTestId('notification')).toHaveTextContent('Could not change the number')
+    )
+    expect(screen.queryByText('Arto Hellas')).not.toBeInTheDocument()
+  })
 })

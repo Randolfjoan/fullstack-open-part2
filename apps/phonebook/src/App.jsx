@@ -3,7 +3,7 @@
 // The application state and all the event handlers live in the root
 // component (2.10). The backend communication is delegated to the module
 // services/persons.js (2.13).
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import AddForm from './components/AddForm'
 import Filter from './components/Filter'
@@ -18,24 +18,45 @@ const App = () => {
   const [filter, setFilter] = useState('')
   const [error, setError] = useState(null)
   const [notification, setNotification] = useState(null)
+  const notificationTimerRef = useRef(null)
 
   // 2.11: the initial state comes from the server.
   useEffect(() => {
+    let active = true
     personsService
       .getAll()
-      .then(setPersons)
-      .catch(() => setError('Could not reach the server'))
+      .then((initialPersons) => {
+        if (active) setPersons(initialPersons)
+      })
+      .catch(() => {
+        if (active) setError('Could not reach the server')
+      })
+
+    return () => {
+      active = false
+    }
   }, [])
 
-  const showNotification = (message) => {
-    setNotification({ message, type: 'success' })
-    setTimeout(() => setNotification(null), 3000)
+  useEffect(() => () => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current)
+    }
+  }, [])
+
+  const scheduleNotification = (message, type) => {
+    if (notificationTimerRef.current) {
+      clearTimeout(notificationTimerRef.current)
+    }
+    setNotification({ message, type })
+    notificationTimerRef.current = setTimeout(() => {
+      setNotification(null)
+      notificationTimerRef.current = null
+    }, 3000)
   }
 
-  const showError = (message) => {
-    setNotification({ message, type: 'error' })
-    setTimeout(() => setNotification(null), 3000)
-  }
+  const showNotification = (message) => scheduleNotification(message, 'success')
+
+  const showError = (message) => scheduleNotification(message, 'error')
 
   const addPerson = async () => {
     setError(null)
@@ -44,11 +65,11 @@ const App = () => {
 
     try {
       const created = await personsService.create(person)
-      setPersons(persons.concat(created))
+      setPersons((prev) => prev.concat(created))
       setNewName('')
       setNewNumber('')
       showNotification(`added ${created.name}`)
-    } catch (err) {
+    } catch {
       showError('Could not add the person to the phonebook')
     }
   }
@@ -58,10 +79,16 @@ const App = () => {
     const updated = { ...person, number: newNumber.trim() }
     try {
       const saved = await personsService.update(person.id, updated)
-      setPersons(persons.map((p) => (p.id === saved.id ? saved : p)))
+      setPersons((prev) => prev.map((p) => (p.id === saved.id ? saved : p)))
+      setNewName('')
       setNewNumber('')
       showNotification(`changed the number of ${saved.name}`)
     } catch (err) {
+      if (err?.response?.status === 404) {
+        setPersons((prev) => prev.filter((p) => p.id !== person.id))
+        showError(`Could not change the number: ${person.name} was already removed`)
+        return
+      }
       showError('Could not change the number')
     }
   }
@@ -71,6 +98,15 @@ const App = () => {
 
     const name = newName.trim()
     const number = newNumber.trim()
+    if (!name) {
+      setError('Name is required')
+      return
+    }
+    if (!number) {
+      setError('Number is required')
+      return
+    }
+
     const existing = persons.find(
       (p) => p.name.toLowerCase() === name.toLowerCase()
     )
@@ -101,31 +137,35 @@ const App = () => {
     }
     try {
       await personsService.remove(person.id)
-      setPersons(persons.filter((p) => p.id !== person.id))
+      setPersons((prev) => prev.filter((p) => p.id !== person.id))
       showNotification(`deleted ${person.name}`)
     } catch (err) {
+      if (err?.response?.status === 404) {
+        setPersons((prev) => prev.filter((p) => p.id !== person.id))
+      }
       // 2.17: the resource may already be gone (deleted in another browser).
       showError(`Could not delete ${person.name}: it may have been deleted already`)
     }
   }
 
   // 2.9: the filter is case insensitive.
-  const shown = filter === ''
+  const normalizedFilter = filter.trim().toLowerCase()
+  const shown = normalizedFilter === ''
     ? persons
-    : persons.filter((p) => p.name.toLowerCase().includes(filter.toLowerCase()))
+    : persons.filter((p) => p.name.toLowerCase().includes(normalizedFilter))
 
   const formState = { name: newName, number: newNumber, setName: setNewName, setNumber: setNewNumber }
 
   return (
-    <div className="stack">
-      <h2>Phonebook</h2>
+    <main className="stack">
+      <h1>Phonebook</h1>
       <Notification message={notification?.message} type={notification?.type} />
       <Filter value={filter} onChange={setFilter} />
-      <h3>Add a new</h3>
+      <h2>Add a new</h2>
       <AddForm onSubmit={addOrUpdate} error={error} formState={formState} />
-      <h3>Numbers</h3>
+      <h2>Numbers</h2>
       <PersonList persons={shown} onDelete={deletePerson} />
-    </div>
+    </main>
   )
 }
 

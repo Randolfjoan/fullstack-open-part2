@@ -11,6 +11,7 @@ const CountryDetails = ({ country }) => {
   const [weather, setWeather] = useState(null)
 
   useEffect(() => {
+    const controller = new AbortController()
     let active = true
 
     const capital = country.capital?.[0]
@@ -18,38 +19,45 @@ const CountryDetails = ({ country }) => {
       setWeather({ available: false, reason: 'this country has no capital' })
       return () => {
         active = false
+        controller.abort()
       }
     }
 
-    fetchWeather(capital)
+    setWeather(null)
+    fetchWeather(capital, { signal: controller.signal })
       .then((result) => {
         if (active) setWeather(result)
       })
-      .catch(() => {
-        if (active) setWeather({ available: false, reason: 'the weather service did not answer' })
+      .catch((err) => {
+        if (active && err?.name !== 'AbortError') {
+          setWeather({ available: false, reason: 'the weather service did not answer' })
+        }
       })
 
     return () => {
       active = false
+      controller.abort()
     }
   }, [country])
+
+  const capitalsText = country.capital?.length ? country.capital.join(', ') : 'unknown'
 
   return (
     <section className="card stack" data-testid="country-details">
       <h2>{country.name.common}</h2>
       <p className="muted">
-        capital: {country.capital?.[0] || 'unknown'} · area: {country.area} km2 · population:{' '}
+        capital: {capitalsText} · area: {country.area} km2 · population:{' '}
         {country.population}
       </p>
       <p className="muted">languages: {languagesOf(country) || 'unknown'}</p>
-      <p className="row-value">{country.flag}</p>
+      <p className="row-value" aria-label={`Flag of ${country.name.common}`}>{country.flag}</p>
 
-      <div className="card" data-testid="weather">
+      <div className="card" data-testid="weather" role="status" aria-live="polite">
         {weather === null ? <p className="muted">looking for the weather...</p> : null}
         {weather && weather.available ? (
           <p>
-            <strong>weather in {country.capital?.[0]}</strong>: {weather.temperature} C (
-            {weather.description})
+            <strong>weather in {country.capital?.[0]}</strong>: {weather.temperature ?? 'N/A'} C (
+            {weather.description || 'clear'})
           </p>
         ) : null}
         {weather && !weather.available ? (

@@ -2,7 +2,7 @@
   "name": "fullstack-open-part2",
   "private": true,
   "version": "1.0.0",
-  "description": "Full Stack Open - Part 2: doing HTTP requests (exercises 2.1 to 2.17)",
+  "description": "Full Stack Open - Part 2: doing HTTP requests (exercises 2.1 to 2.20)",
   "type": "module",
   "workspaces": [
     "apps/*",
@@ -11,6 +11,7 @@
   "scripts": {
     "build": "npm run build --workspace @fso/course-info && npm run build --workspace @fso/phonebook && npm run build --workspace @fso/countries",
     "test": "npm run test --workspaces --if-present",
+    "start": "npm run start --workspace @fso/server",
     "dev": "npm run dev --workspace @fso/phonebook",
     "verify": "node verify.mjs"
   },

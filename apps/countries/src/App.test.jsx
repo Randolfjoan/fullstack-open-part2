@@ -106,4 +106,52 @@ describe('Data for countries (2.18 to 2.20)', () => {
     expect(await screen.findByTestId('weather')).toHaveTextContent('the weather is not available')
     vi.unstubAllEnvs()
   })
+
+  it('handles 404 as no matching countries instead of a service error', async () => {
+    globalThis.fetch = vi.fn(() => Promise.resolve({ ok: false, status: 404 }))
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByTestId('country-input'), 'zzzz')
+    await user.click(screen.getByTestId('search'))
+
+    expect(await screen.findByTestId('message')).toHaveTextContent('No matching countries found')
+    expect(screen.queryByTestId('error')).not.toBeInTheDocument()
+  })
+
+  it('cancels/ignores stale responses when a newer search finishes first', async () => {
+    let resolveFirst
+    const firstPromise = new Promise((resolve) => {
+      resolveFirst = resolve
+    })
+    globalThis.fetch = vi.fn((url) => {
+      if (String(url).includes('slow')) {
+        return firstPromise
+      }
+      if (String(url).includes('restcountries')) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve([country('Norway')]) })
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ main: { temp: 10 }, weather: [{ description: 'cloudy' }] }),
+      })
+    })
+
+    const user = userEvent.setup()
+    render(<App />)
+
+    await user.type(screen.getByTestId('country-input'), 'slow')
+    await user.click(screen.getByTestId('search'))
+
+    await user.clear(screen.getByTestId('country-input'))
+    await user.type(screen.getByTestId('country-input'), 'norway')
+    await user.click(screen.getByTestId('search'))
+
+    expect(await screen.findByTestId('country-details')).toHaveTextContent('Norway')
+
+    resolveFirst({ ok: true, json: () => Promise.resolve([country('Spain')]) })
+    await Promise.resolve()
+
+    expect(screen.getByTestId('country-details')).toHaveTextContent('Norway')
+  })
 })

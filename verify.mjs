@@ -4,10 +4,10 @@
 //
 // It runs, in order and stopping at the first failure:
 //   1. npm test          (the three apps and the server)
-//   2. npm run build     (the two frontends)
+//   2. npm run build     (the three frontends)
 //   3. docker build      (multi-stage image)
 //   4. docker run        (container on a free port)
-//   5. HTTP probes       (/healthz, /api/persons and the two apps)
+//   5. HTTP probes       (/healthz, /api/persons and the three apps)
 //
 // It exits with code 0 only if everything passes.
 import { spawnSync } from 'node:child_process'
@@ -21,9 +21,20 @@ const green = (s) => `\u001b[32m${s}\u001b[0m`
 const red = (s) => `\u001b[31m${s}\u001b[0m`
 const bold = (s) => `\u001b[1m${s}\u001b[0m`
 
+function execStep(command, args, options = {}) {
+  if (process.platform === 'win32' && command === 'npm') {
+    return spawnSync('cmd.exe', ['/d', '/c', 'npm', ...args], options)
+  }
+  return spawnSync(command, args, options)
+}
+
 function run(label, command, args) {
   process.stdout.write(`${bold('>')} ${label}\n`)
-  const r = spawnSync(command, args, { stdio: 'inherit', shell: process.platform === 'win32' })
+  const r = execStep(command, args, { stdio: 'inherit' })
+  if (r.error) {
+    console.error(red(`FAILED: ${label} (${r.error.message})`))
+    process.exit(1)
+  }
   if (r.status !== 0) {
     console.error(red(`FAILED: ${label} (exit ${r.status})`))
     process.exit(1)
@@ -77,6 +88,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error(red(`FALLO: ${err.message}`))
+  console.error(red(`FAILED: ${err.message}`))
   process.exit(1)
 })

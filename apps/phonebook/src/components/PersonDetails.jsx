@@ -3,8 +3,14 @@ const PersonDetails = ({ person, onDelete }) => (
   <div className="row">
     <span className="row-label">{person.name}</span>
     <span className="row-value">{person.number}</span>
-    <span className="row-value">{person.address}</span>
-    <button className="danger" data-testid={`delete-${person.id}`} onClick={() => onDelete(person)}>
+    {person.address ? <span className="row-value">{person.address}</span> : null}
+    <button
+      type="button"
+      className="danger"
+      aria-label={`Delete ${person.name}`}
+      data-testid={`delete-${person.id}`}
+      onClick={() => onDelete(person)}
+    >
       delete
     </button>
   </div>

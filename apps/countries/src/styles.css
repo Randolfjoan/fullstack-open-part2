@@ -128,10 +128,12 @@ p { margin: 0; overflow-wrap: anywhere; }
   border-block-end: 1px solid var(--border);
 }
 .row:last-child { border-block-end: 0; }
-.row-label { font-weight: 600; margin-inline-end: auto; }
-.row-value { color: var(--muted); font-variant-numeric: tabular-nums; }
+.row-label { font-weight: 600; margin-inline-end: auto; min-width: 0; overflow-wrap: anywhere; }
+.row-value { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
 
 .list { display: flex; flex-direction: column; }
+ul.list, ol.list { list-style: none; margin: 0; }
+ul.list:not(.card), ol.list:not(.card) { padding: 0; }
 
 .total { font-weight: 700; }
 
@@ -153,7 +155,8 @@ button:hover { background: var(--accent-strong); }
 button:active { transform: translateY(1px); }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+a:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }

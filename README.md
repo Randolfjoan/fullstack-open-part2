@@ -1,6 +1,6 @@
 # Full Stack Open — Part 2: doing HTTP requests
 
-Delivery of the exercises **2.1 - 2.17** of the Full Stack Open course
+Delivery of the exercises **2.1 - 2.20** of the Full Stack Open course
 (<https://fullstackopen.com/en/>), University of Helsinki / MOOC.fi.
 
 Each part of the course is delivered in **its own repository**, with the
@@ -28,8 +28,9 @@ this part:
 
 - reads the course material and extracts the **literal** statement of every
   exercise, so the work is based on the official text and not on memory;
-- designs and implements the two applications and the server, following the
-  exercise requirements one by one and the conventions of the repository;
+- designs and implements the three frontend applications and the server,
+  following the exercise requirements one by one and the conventions of the
+  repository;
 - writes the automated test suite and the verification tooling, and runs them;
 - packages the delivery (Docker, CI workflow, local verifier) and keeps the
   documentation honest about what was verified and what was not;
@@ -47,6 +48,7 @@ responsible for what is delivered and published.
 |---|---|---|
 | `apps/course-info/` | 2.1 – 2.5 | *Course information*: a `Course` component in its own module, the exercise total computed with `reduce`, and support for an arbitrary number of courses. |
 | `apps/phonebook/` | 2.6 – 2.17 | *Phonebook*: add a person, refuse duplicates, phone numbers, search filter, component refactor, server-backed state, a services module, delete, update, success and error notifications. |
+| `apps/countries/` | 2.18 – 2.20 | *Data for countries*: search countries via `restcountries.com`, `show` button per match, and capital weather via OpenWeatherMap. |
 | `server/` | 2.11 – 2.17 | The REST API (`/api/persons`) with `db.json` as the datastore: `GET`, `POST`, `PUT` and `DELETE`, answering `404` for a resource that does not exist. |
 
 ## Running it
@@ -57,6 +59,7 @@ With Docker (recommended):
 docker compose up --build
 # http://localhost:3011/course-info/
 # http://localhost:3011/phonebook/
+# http://localhost:3011/countries/
 # http://localhost:3011/api/persons
 ```
 
@@ -64,13 +67,21 @@ docker compose up --build
 > taken on your machine, change it in `docker-compose.yml` (the container
 > always listens on 3001 inside).
 
-Without Docker:
+Without Docker (requires Node >= 20; CI builds with Node 22):
 
 ```bash
 npm install
-npm test        # 3 + 7 + 7 tests
+npm test        # 8 (countries) + 4 (course-info) + 9 (phonebook) + 10 (server) = 31 tests
 npm run build
-npm run dev     # Vite dev server; the proxy forwards /api to the server
+npm start       # Express server on http://127.0.0.1:3001
+npm run dev     # Vite dev server for @fso/phonebook; /api proxies to 127.0.0.1:3001
+```
+
+To run the other frontend apps in development mode:
+
+```bash
+npm run dev --workspace @fso/course-info
+npm run dev --workspace @fso/countries
 ```
 
 ### Full local verification
@@ -81,20 +92,22 @@ npm run verify
 
 Runs, in order and stopping at the first failure: `npm test`, `npm run build`,
 `docker build`, `docker run`, and HTTP probes against `/healthz`,
-`/api/persons` and both applications. It exits with code 0 only if everything
-passes. This is exactly the check the CI performs, but **locally**, with no
-dependency on any remote service.
+`/api/persons` and all three applications. It exits with code 0 only if
+everything passes. This mirrors the steps in `.github/workflows/ci.yml`,
+**locally**, with no dependency on any remote service.
 
 > **Status of the remote CI:** the GitHub Actions workflow in this repository
-> exists (`.github/workflows/ci.yml`), but the account is locked for a
-> billing issue, so the job never started. The verification that accompanies
-> this delivery is therefore the local one (`npm run verify`).
+> exists (`.github/workflows/ci.yml`), but the GitHub account is currently
+> locked due to a billing issue (`The job was not started because your account
+> is locked due to a billing issue`), so remote jobs fail before any step
+> starts. The verification that accompanies this delivery is therefore the local
+> one (`npm run verify`).
 
 ## Technical decisions
 
 - **One repository per course part**, following the course convention of one
   directory per part, so the submission stays valid.
-- **An npm workspaces monorepo**: the two frontends and the server share the
+- **An npm workspaces monorepo**: the three frontends and the server share the
   toolchain and are installed, tested and built with one command.
 - **A real backend instead of `json-server`.** The course uses `json-server`
   while teaching, but exercise 2.17 is about handling a failed request: a
@@ -122,7 +135,7 @@ of the approach. This is the simple version of how this part was produced:
 1. **Measure before writing.** An agent read the official course material and
    extracted the literal statement of every exercise, so the work is based on
    the official text and not on memory.
-2. **Write the code with an agent.** An agent produced the two applications
+2. **Write the code with an agent.** An agent produced the three applications
    and the server from that literal statement, following the conventions of
    this repository.
 3. **Verify with an independent pass.** A separate verification step ran the
@@ -193,8 +206,8 @@ The application asks the [restcountries](https://restcountries.com) service
 - the details carry the weather of the capital (2.20), taken from
   OpenWeatherMap.
 
-The key of OpenWeatherMap is **not** in the repository. It is read from the
-environment:
+The key of OpenWeatherMap is **not** in the repository. Copy
+`apps/countries/.env.example` to `apps/countries/.env.local` and set it:
 
 ```bash
 # apps/countries/.env.local
