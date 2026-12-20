@@ -97,11 +97,9 @@ everything passes. This mirrors the steps in `.github/workflows/ci.yml`,
 **locally**, with no dependency on any remote service.
 
 > **Status of the remote CI:** the GitHub Actions workflow in this repository
-> exists (`.github/workflows/ci.yml`), but the GitHub account is currently
-> locked due to a billing issue (`The job was not started because your account
-> is locked due to a billing issue`), so remote jobs fail before any step
-> starts. The verification that accompanies this delivery is therefore the local
-> one (`npm run verify`).
+> (`.github/workflows/ci.yml`) runs automatically on push and pull request on
+> `ubuntu-24.04` (verified passing on commit `bffe166`, run `50528130597`).
+> Running `npm run verify` mirrors those same checks locally.
 
 ## Technical decisions
 
